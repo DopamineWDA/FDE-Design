@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>题目三-全链路供需协同看板原型</title>
+  <style>
+    :root {
+      --bg: #f3f0ea;
+      --panel: rgba(255, 252, 246, 0.92);
+      --card: #fffdf8;
+      --ink: #1f2430;
+      --muted: #6b6f76;
+      --line: #e1d8ca;
+      --brand: #8b5e34;
+      --brand-2: #1d4b57;
+      --good: #2f855a;
+      --warn: #c2861b;
+      --bad: #c2483e;
+      --soft-red: #fff1ef;
+      --soft-amber: #fff8e8;
+      --soft-green: #eefaf3;
+      --soft-blue: #edf7fb;
+      --shadow: 0 18px 46px rgba(64, 43, 22, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(139, 94, 52, 0.12), transparent 27%),
+        radial-gradient(circle at top right, rgba(29, 75, 87, 0.10), transparent 28%),
+        linear-gradient(180deg, #f7f4ee 0%, #f3f0ea 45%, #efebe3 100%);
+    }
+
+    .wrap {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(139, 94, 52, 0.10);
+      color: var(--brand);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 820px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      padding: 12px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-2);
+      background: var(--soft-blue);
+      border: 1px solid #d6e8ef;
+      min-width: 220px;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 24px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--brand-2);
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(29, 75, 87, 0.08);
+      font-weight: 800;
+    }
+
+    .page {
+      background: var(--panel);
+      border: 1px solid rgba(225, 216, 202, 0.92);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .page-title h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .page-title p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 160px;
+    }
+
+    .metric {
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin: 8px 0;
+    }
+
+    .delta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--brand-2);
+    }
+
+    .funnel {
+      display: grid;
+      gap: 10px;
+    }
+
+    .funnel-step {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fffcf7;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 96px);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .matrix .box {
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #fffdf9;
+      border: 1px dashed #d9ccb8;
+    }
+
+    .box.high {
+      background: var(--soft-red);
+      border-color: #efc7c2;
+    }
+
+    .box.mid {
+      background: var(--soft-amber);
+      border-color: #ebdca9;
+    }
+
+    .alert-list,
+    .action-list,
+    .factor-list,
+    .path-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .alert,
+    .action,
+    .factor,
+    .path {
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: #fffefb;
+    }
+
+    .alert {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--soft-red);
+      border-color: #efd0cb;
+    }
+
+    .alert.warn-bg {
+      background: var(--soft-amber);
+      border-color: #eadba8;
+    }
+
+    .alert.ok-bg {
+      background: var(--soft-green);
+      border-color: #cfe6d7;
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 70px;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .bar {
+      height: 12px;
+      background: #e8dfd2;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-2), var(--brand));
+    }
+
+    .waterfall {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+      height: 220px;
+      padding-top: 26px;
+    }
+
+    .wf-col {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .wf-bar {
+      margin: 0 auto 8px;
+      width: 70%;
+      border-radius: 18px 18px 8px 8px;
+      background: linear-gradient(180deg, rgba(29, 75, 87, 0.92), rgba(29, 75, 87, 0.56));
+    }
+
+    .wf-bar.orange {
+      background: linear-gradient(180deg, rgba(139, 94, 52, 0.96), rgba(196, 149, 108, 0.72));
+    }
+
+    .wf-bar.green {
+      background: linear-gradient(180deg, rgba(47, 133, 90, 0.96), rgba(106, 205, 144, 0.70));
+    }
+
+    .wf-bar.red {
+      background: linear-gradient(180deg, rgba(194, 72, 62, 0.96), rgba(229, 129, 121, 0.70));
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table th,
+    .table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pill.bad {
+      background: #ffe8e5;
+      color: var(--bad);
+    }
+
+    .pill.warn {
+      background: #fff4d7;
+      color: #936200;
+    }
+
+    .pill.good {
+      background: #e7f8ef;
+      color: var(--good);
+    }
+
+    .compare {
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: #fffefb;
+    }
+
+    .compare h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .compare ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 1180px) {
+      .hero,
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .grid-6,
+      .grid-3,
+      .grid-2,
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="tag">题目三原型</div>
+        <h1>第一公里 × 最后一公里<br />全链路供需协同看板</h1>
+        <p>这个原型不只是把备货和配送放在同一个页面，而是把“预测变化 → 仓储承压 → 履约波动 → 用户体验变化”的传导链完整呈现出来，支持跨部门联动决策。</p>
+      </div>
+      <div class="badge">本原型对应第一公里与最后一公里联动分析看板的核心页面设计。</div>
+    </div>
+
+    <div class="toc">
+      <a href="#page-1">页面 1 总览</a>
+      <a href="#page-2">页面 2 传导分析</a>
+      <a href="#page-3">页面 3 联动预警</a>
+    </div>
+
+    <section class="page" id="page-1">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>页面 1：全链路总览驾驶舱</h2>
+          <p>这一页重点回答“能不能卖、能不能发、能不能送、用户会不会不满意”四个问题。</p>
+        </div>
+        <div class="badge">视角：供应链总监 / 采购总监 / 履约平台主管 / 高层周会</div>
+      </div>
+
+      <div class="grid-6">
+        <div class="card metric">
+          <div class="label">未来 4 周预测销量</div>
+          <div class="value">312万</div>
+          <div class="delta good">较基准 +15%</div>
+        </div>
+        <div class="card metric">
+          <div class="label">建议采购量</div>
+          <div class="value">104万</div>
+          <div class="delta">重点补深连衣裙与针织衫</div>
+        </div>
+        <div class="card metric">
+          <div class="label">高风险供应商</div>
+          <div class="value bad">12</div>
+          <div class="delta">3 家交期波动明显</div>
+        </div>
+        <div class="card metric">
+          <div class="label">仓容利用率</div>
+          <div class="value warn">86%</div>
+          <div class="delta">华东 2 号仓接近上限</div>
+        </div>
+        <div class="card metric">
+          <div class="label">预计运力缺口</div>
+          <div class="value bad">620</div>
+          <div class="delta">主要集中在杭州、成都</div>
+        </div>
+        <div class="card metric">
+          <div class="label">缺货取消率</div>
+          <div class="value warn">3.4%</div>
+          <div class="delta">跨仓发货占比同步升高</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="section-title">供需平衡漏斗</h3>
+          <div class="funnel">
+            <div class="funnel-step"><span>预测销量</span><strong>312 万件</strong></div>
+            <div class="funnel-step"><span>建议采购</span><strong>104 万件</strong></div>
+            <div class="funnel-step"><span>计划到货</span><strong>96 万件</strong></div>
+            <div class="funnel-step"><span>可售库存</span><strong>88 万件</strong></div>
+            <div class="funnel-step"><span>可承接订单</span><strong>81 万单</strong></div>
+            <div class="funnel-step"><span>预计按时送达</span><strong>74 万单</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">高风险城市/仓/SKU 联动矩阵</h3>
+          <div class="matrix">
+            <div class="box">低供给风险 / 高履约风险<br />成都南仓</div>
+            <div class="box mid">中供给风险 / 高履约风险<br />杭州滨江仓</div>
+            <div class="box high">高供给风险 / 高履约风险<br />DR-8821 / 华东 2 仓</div>
+            <div class="box">低供给风险 / 中履约风险<br />广州基础款区</div>
+            <div class="box mid">中供给风险 / 中履约风险<br />针织衫品类</div>
+            <div class="box high">高供给风险 / 中履约风险<br />S028 供应商链路</div>
+            <div class="box">低供给风险 / 低履约风险<br />上海浦东仓</div>
+            <div class="box">中供给风险 / 低履约风险<br />苏州裙装仓</div>
+            <div class="box mid">高供给风险 / 低履约风险<br />轻外套区域备货</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">联动异常摘要</h3>
+          <div class="factor-list">
+            <div class="factor"><strong>备货偏多</strong><br />华东 2 仓未来 3 天到货过于集中，仓容利用率预计从 82% 升至 94%。</div>
+            <div class="factor"><strong>备货偏少</strong><br />杭州区域连衣裙库存覆盖仅 6 天，预计将触发跨仓发货。</div>
+            <div class="factor"><strong>履约承压</strong><br />若 618 直播加场，成都与杭州骑手缺口合计将新增 620 人。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h3 class="section-title">本周重点联动预警</h3>
+        <div class="alert-list">
+          <div class="alert">
+            <div><strong>SKU 爆量联动预警</strong><br />DR-8821 预测销量较基准上调 38%，杭州与成都区域库存覆盖跌破安全线，预计 4 天后将触发跨仓发货与超时风险。</div>
+            <div class="bad">动作：提前分仓补货 + 预置运力</div>
+          </div>
+          <div class="alert warn-bg">
+            <div><strong>到货冲突预警</strong><br />华东 2 仓周三集中到货 18 万件，与周中出仓高峰重叠，预计出仓效率下降 11%。</div>
+            <div class="warn">动作：错峰入仓 + 邻仓分流</div>
+          </div>
+          <div class="alert ok-bg">
+            <div><strong>协同机会信号</strong><br />上海浦东仓仓容与运力都有余量，可承接部分高峰区域补货和订单分流。</div>
+            <div class="good">动作：开放跨区支援策略</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-2">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>页面 2：供给到仓配传导分析页</h2>
+          <p>这个页面以重点 SKU 为切片，展示上游预测和供应商变化是如何一路传导到仓内效率、调拨压力和配送时效上的。</p>
+        </div>
+        <div class="badge">视角：跨部门专题会 / SKU 级联动分析 / 根因定位</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">重点品类与 SKU 预测趋势</h3>
+          <div class="bars">
+            <div class="bar-row"><div>连衣裙</div><div class="bar"><span style="width: 94%;"></span></div><div>+26%</div></div>
+            <div class="bar-row"><div>针织衫</div><div class="bar"><span style="width: 78%;"></span></div><div>+16%</div></div>
+            <div class="bar-row"><div>DR-8821</div><div class="bar"><span style="width: 96%;"></span></div><div>+38%</div></div>
+            <div class="bar-row"><div>DR-8814</div><div class="bar"><span style="width: 72%;"></span></div><div>+19%</div></div>
+            <div class="bar-row"><div>KN-1193</div><div class="bar"><span style="width: 60%;"></span></div><div>+11%</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">单 SKU 联动结论</h3>
+          <table class="table">
+            <tbody>
+              <tr><th>目标 SKU</th><td>DR-8821 法式碎花裙</td></tr>
+              <tr><th>预测销量变化</th><td class="bad">+38%</td></tr>
+              <tr><th>主供应商</th><td>S028</td></tr>
+              <tr><th>交期风险</th><td><span class="pill warn">高</span></td></tr>
+              <tr><th>目标区域仓</th><td>杭州滨江仓 / 成都南仓</td></tr>
+              <tr><th>联动风险</th><td>跨仓发货 + 运力缺口同步升高</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 16px;">
+        <div class="card">
+          <h3 class="section-title">仓容与到货波次冲击</h3>
+          <div class="waterfall">
+            <div class="wf-col">
+              <div class="wf-bar orange" style="height: 122px;"></div>
+              计划到货
+            </div>
+            <div class="wf-col">
+              <div class="wf-bar red" style="height: 182px;"></div>
+              仓容占用
+            </div>
+            <div class="wf-col">
+              <div class="wf-bar" style="height: 146px;"></div>
+              拣货压力
+            </div>
+            <div class="wf-col">
+              <div class="wf-bar green" style="height: 98px;"></div>
+              运力缺口
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">风险传导路径</h3>
+          <div class="path-list">
+            <div class="path"><strong>阶段 1</strong><br />DR-8821 预测销量上调，建议采购增加 9,000 件。</div>
+            <div class="path"><strong>阶段 2</strong><br />S028 交期不稳，杭州区域本地库存不足。</div>
+            <div class="path"><strong>阶段 3</strong><br />若不前置分仓，将有 27% 订单转为跨仓发货。</div>
+            <div class="path"><strong>阶段 4</strong><br />跨仓导致平均配送链路延长 8.5 分钟，30 分钟达履约率下降 6.2pt。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">建议协同动作</h3>
+          <div class="action-list">
+            <div class="action"><strong>采购动作</strong><br />将 30% 订单分给 S089，降低延迟风险。</div>
+            <div class="action"><strong>仓配动作</strong><br />提前把 4,000 件分布到杭州滨江仓。</div>
+            <div class="action"><strong>履约动作</strong><br />直播日当天在杭州加开第三方运力 90 人。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-3">
+      <div class="page-header">
+        <div class="page-title">
+          <h2>页面 3：联动预警与协同动作页</h2>
+          <p>这个页面回答“谁来处理、做什么动作、处理后有没有效果”，让题目三真正体现跨链路闭环价值。</p>
+        </div>
+        <div class="badge">视角：采购 / 仓运营 / 调度运营 / 客服 协同处置</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="section-title">联动预警列表</h3>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>预警</th>
+                <th>层级</th>
+                <th>影响范围</th>
+                <th>风险</th>
+                <th>责任团队</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DR-8821 爆量预警</td>
+                <td>上游源头</td>
+                <td>杭州/成都区域</td>
+                <td><span class="pill bad">高</span></td>
+                <td>采购 + 仓配 + 调度</td>
+              </tr>
+              <tr>
+                <td>S028 交期延迟</td>
+                <td>中游传导</td>
+                <td>华东 2 仓</td>
+                <td><span class="pill bad">高</span></td>
+                <td>供应商管理 + 采购</td>
+              </tr>
+              <tr>
+                <td>滨江仓双峰拥堵</td>
+                <td>中游传导</td>
+                <td>杭州滨江仓</td>
+                <td><span class="pill warn">中高</span></td>
+                <td>仓运营</td>
+              </tr>
+              <tr>
+                <td>成都运力缺口</td>
+                <td>下游结果</td>
+                <td>成都南区</td>
+                <td><span class="pill warn">中高</span></td>
+                <td>调度运营</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">单条预警详情</h3>
+          <div class="factor-list">
+            <div class="factor"><strong>预警编号</strong><br />AL-240625-DR8821</div>
+            <div class="factor"><strong>根因说明</strong><br />社媒热度与活动加推导致 DR-8821 需求突增，但杭州区域本地备货不足，主供应商交期不稳。</div>
+            <div class="factor"><strong>预计影响</strong><br />未来 5 天跨仓发货占比将升至 27%，30 分钟达履约率下降 6.2pt。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 16px;">
+        <div class="card">
+          <h3 class="section-title">推荐动作面板</h3>
+          <div class="action-list">
+            <div class="action"><strong>采购</strong><br />追加 9,000 件，并拆分 30% 给 S089。</div>
+            <div class="action"><strong>仓运营</strong><br />杭州滨江仓锁定临时储位，错峰接收入仓。</div>
+            <div class="action"><strong>调度</strong><br />直播日前 2 天预增 90 名第三方骑手。</div>
+            <div class="action"><strong>客服</strong><br />对高风险区域设置主动安抚模板。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">闭环状态</h3>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>动作</th>
+                <th>状态</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>分单 S089</td>
+                <td><span class="pill good">已执行</span></td>
+                <td>延迟风险下降 18%</td>
+              </tr>
+              <tr>
+                <td>杭州前置分仓</td>
+                <td><span class="pill good">已执行</span></td>
+                <td>跨仓发货占比降至 12%</td>
+              </tr>
+              <tr>
+                <td>预置第三方运力</td>
+                <td><span class="pill warn">处理中</span></td>
+                <td>预计补齐 70% 缺口</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">协同收益评估</h3>
+          <div class="factor-list">
+            <div class="factor"><strong>履约收益</strong><br />预计 30 分钟达履约率回升 4.8pt。</div>
+            <div class="factor"><strong>体验收益</strong><br />超时投诉减少约 11%。</div>
+            <div class="factor"><strong>成本收益</strong><br />减少跨仓调拨与补偿成本约 38 万元。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top: 16px;">
+        <div class="compare">
+          <h4>如果不做联动</h4>
+          <ul>
+            <li>采购只看到销量增长，会继续补货，但不一定补到对的仓</li>
+            <li>仓运营只会在到货后被动处理爆仓和拣货拥堵</li>
+            <li>调度团队只会在订单超时前临时抢运力，成本更高</li>
+          </ul>
+        </div>
+        <div class="compare">
+          <h4>做了联动之后</h4>
+          <ul>
+            <li>上游预测一变化，下游仓配就能提前准备</li>
+            <li>供应商、仓、运力三方的动作能在同一节奏里推进</li>
+            <li>系统能追踪每次预警是否真的改善了履约与体验</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
