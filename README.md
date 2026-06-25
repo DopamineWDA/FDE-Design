@@ -16,28 +16,28 @@
 
 ### 题目原文
 
-- [题目.md](/Users/dopamine/Desktop/FDE-Delta/题目.md)
+- [题目.md](题目.md)
 
 ### 题目一：供应商备货预测
 
-- [题目一-供应商备货预测方案.md](/Users/dopamine/Desktop/FDE-Delta/题目一-供应商备货预测方案.md)
-- [题目一-供应商备货预测原型.html](/Users/dopamine/Desktop/FDE-Delta/题目一-供应商备货预测原型.html)
+- [题目一-供应商备货预测方案.md](题目一-供应商备货预测方案.md)
+- [题目一-供应商备货预测原型.html](题目一-供应商备货预测原型.html)
 
 ### 题目二：末端配送时效预测
 
-- [题目二-末端配送时效预测方案.md](/Users/dopamine/Desktop/FDE-Delta/题目二-末端配送时效预测方案.md)
-- [题目二-末端配送时效预测原型.html](/Users/dopamine/Desktop/FDE-Delta/题目二-末端配送时效预测原型.html)
+- [题目二-末端配送时效预测方案.md](题目二-末端配送时效预测方案.md)
+- [题目二-末端配送时效预测原型.html](题目二-末端配送时效预测原型.html)
 
 ### 题目三：全链路供需协同
 
-- [题目三-全链路供需协同看板方案.md](/Users/dopamine/Desktop/FDE-Delta/题目三-全链路供需协同看板方案.md)
-- [题目三-全链路供需协同看板原型.html](/Users/dopamine/Desktop/FDE-Delta/题目三-全链路供需协同看板原型.html)
+- [题目三-全链路供需协同看板方案.md](题目三-全链路供需协同看板方案.md)
+- [题目三-全链路供需协同看板原型.html](题目三-全链路供需协同看板原型.html)
 
 ## 推荐查看顺序
 
 如果是第一次阅读，建议按下面顺序查看：
 
-1. 先看 [题目.md](/Users/dopamine/Desktop/FDE-Delta/题目.md)，了解原始要求
+1. 先看 [题目.md](题目.md)，了解原始要求
 2. 按题目顺序阅读三份 `方案.md`
 3. 配合三份 `原型.html` 查看可视化设计与交互结构
 
